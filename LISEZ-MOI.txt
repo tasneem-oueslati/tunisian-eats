@@ -1,0 +1,48 @@
+TUNISIAN EATS - boutique Laravel 8 (version terminée)
+=====================================================
+
+Copier tout le contenu de ce dossier PAR-DESSUS ton dossier :
+C:\Users\wesla\ecommproj\ecommerce-project   (accepte de remplacer les fichiers)
+
+Puis, dans ce dossier, dans un terminal :
+
+    php artisan migrate:fresh --seed
+    php artisan storage:link
+
+(MySQL doit tourner et la base de .env doit exister, comme pour FocusMap.)
+Ensuite : php artisan serve  ->  http://127.0.0.1:8000
+
+Compte admin de démonstration : admin@tunisianeats.com / password
+Tout compte créé via "S'inscrire" est un client normal (pas admin).
+
+CE QUI A ÉTÉ CORRIGÉ
+--------------------
+1. migrate plantait : la colonne "status" était créée deux fois (create_orders + add_status).
+2. Validation de commande impossible : "customer_phone" est obligatoire en base mais
+   n'était jamais envoyé. Le panier demande maintenant le téléphone.
+3. SÉCURITÉ : n'importe quel utilisateur connecté pouvait ajouter / modifier / supprimer
+   des plats. Un middleware IsAdmin protège maintenant toutes les routes /admin.
+4. Le panier ne marchait pas pour les images externes (asset('storage/...') cassé) :
+   nouvel accessoire $product->image_url (lien externe, fichier uploadé, ou image par défaut).
+5. Alpine.js ne se chargeait pas (cdn.min.min.js n'existe pas) : les alertes et
+   le menu mobile ne marchaient pas.
+6. Panier : modification des quantités, total, prix relus en base au moment de la commande
+   (on ne fait pas confiance au prix en session), commande dans une transaction.
+7. Commandes : statut modifiable par l'admin (en attente / en préparation / livré / annulé),
+   détail des plats, téléphone du client ; page "Mes commandes" pour le client.
+8. Suppression d'un plat déjà commandé : message clair au lieu d'une erreur SQL.
+9. Code mort supprimé : adminIndex() avec l'e-mail en dur, ProductController::create/store
+   (route inexistante), CatalogueController en double.
+10. Données de démo : 4 catégories, 9 plats tunisiens, compte admin.
+11. Formulaire admin : catégorie modifiable, ancien contenu conservé en cas d'erreur.
+
+Fichiers que tu peux supprimer dans ton projet (devenus inutiles) :
+  app/Http/Controllers/CatalogueController.php
+  resources/views/catalogue.blade.php
+  resources/views/products/index.blade.php
+  database/migrations/2026_04_20_085008_create_reviews_table.php  (table vide jamais utilisée)
+  -> si tu supprimes cette migration, refais "migrate:fresh --seed".
+
+NON TESTÉ en réel : je n'ai pas pu lancer Laravel ici (pas de réseau pour installer vendor/).
+Tous les fichiers PHP passent php -l ; il faut que tu lances l'appli une fois et me dises
+ce qui s'affiche.
